@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.1] - 2026-12-26
+
+### Fixed
+
+- Use a valid PyPI classifier for asyncio support.
+- Include `py.typed` so type checkers recognize the package's inline annotations.
+
 ## [1.0.0] - 2026-08-28
 
 ### Added
