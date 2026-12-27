@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - Return a failed verification result for invalid response objects, non-boolean `success` fields, and nonnumeric or non-finite scores.
+- Report exceptions from HTTP requests and response handling, including custom HTTPX hooks, through `VerificationResult.error`.
 
 ## [1.0.1] - 2026-12-26
 

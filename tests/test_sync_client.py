@@ -165,6 +165,20 @@ def test_sync_invalid_token_fails():
     assert result.passed is False
 
 
+@pytest.mark.parametrize("error", [RuntimeError, TypeError])
+def test_sync_request_hook_error_is_reported(error):
+    def fail(request: httpx.Request) -> None:
+        raise error("hook failed")
+
+    with httpx.Client(event_hooks={"request": [fail]}) as session:
+        result = HCaptchaClient(SITEKEY, SECRET, session=session).verify("token")
+
+    assert result.success is False
+    assert result.passed is False
+    assert result.error == "hook failed"
+    assert result.raw == {}
+
+
 def test_sync_http_error_is_reported():
     # A failed HTTP call must surface in the result, not crash the caller.
     client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET)
