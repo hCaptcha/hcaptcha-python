@@ -121,10 +121,11 @@ All additional request fields are documented in the official hCaptcha documentat
 
 ## Operational Errors
 
-`verify()` and `verify_nojs()` return a `VerificationResult` for all handled
-HTTP, timeout, transport, and response-decoding failures. These failures set
-`result.error`, set `result.success` to `False`, and set `result.raw` to an
-empty dictionary.
+`verify()` and `verify_nojs()` raise on invalid local input. After validation,
+both clients catch any `Exception` during the HTTP request or response handling,
+including errors from custom HTTPX hooks. They return a `VerificationResult`
+with `error` set, `success` and `passed` set to `False`, and an empty `raw`
+dictionary. Async cancellation still propagates.
 
 A valid hCaptcha rejection is not an operational error. It returns
 `result.success == False`, with the response data in `result.raw` and, when
@@ -161,7 +162,7 @@ else:
 | `sitekey` | `str \| None` | See enterprise docs. |
 | `hostname` | `str \| None` | The optional API hostname field. Do not use it for authentication. |
 | `challenge_ts` | `str \| None` | The optional API challenge timestamp. |
-| `error` | `str \| None` | Set when the HTTP call failed before a usable response. |
+| `error` | `str \| None` | Set when the HTTP call failed or the response was invalid. |
 | `raw` | `dict` | The full API response payload. |
 
 Use `raw` when your application needs other response fields.

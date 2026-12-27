@@ -1,5 +1,3 @@
-from json import JSONDecodeError
-
 import httpx
 
 from ._base import _BaseClient
@@ -56,5 +54,5 @@ class HCaptchaAsyncClient(_BaseClient):
             res = await self._session.post(url, data=data)
             res.raise_for_status()
             return VerificationResult.from_response(res.json(), self.threshold)
-        except (httpx.HTTPError, JSONDecodeError) as exc:
+        except Exception as exc:  # ruff: ignore[blind-except] - Include hook errors.
             return VerificationResult.from_error(exc)

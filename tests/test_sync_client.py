@@ -165,6 +165,20 @@ def test_sync_invalid_token_fails():
     assert result.passed is False
 
 
+@pytest.mark.parametrize("error", [RuntimeError, TypeError])
+def test_sync_request_hook_error_is_reported(error):
+    def fail(request: httpx.Request) -> None:
+        raise error("hook failed")
+
+    with httpx.Client(event_hooks={"request": [fail]}) as session:
+        result = HCaptchaClient(SITEKEY, SECRET, session=session).verify("token")
+
+    assert result.success is False
+    assert result.passed is False
+    assert result.error == "hook failed"
+    assert result.raw == {}
+
+
 def test_sync_http_error_is_reported():
     # A failed HTTP call must surface in the result, not crash the caller.
     client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET)
@@ -178,12 +192,29 @@ def test_sync_http_error_is_reported():
     assert result.error is not None
 
 
-def test_sync_invalid_json_is_reported():
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"not-json",
+        b"\xff",
+        b"null",
+        b"[]",
+        b"{}",
+        b'{"success":1}',
+        b'{"success":"false"}',
+        b'{"success":true,"score":null}',
+        b'{"success":true,"score":true}',
+        b'{"success":true,"score":"0.2"}',
+        b'{"success":true,"score":NaN}',
+        b'{"success":true,"score":1e400}',
+    ],
+)
+def test_sync_invalid_response_is_reported(body):
     # A malformed API response must return an operational error, not raise.
-    client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET)
+    client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET, threshold=0.5)
     with respx.mock:
         respx.post("https://api.hcaptcha.com/siteverify").mock(
-            return_value=Response(200, content=b"not-json")
+            return_value=Response(200, content=body)
         )
         result = client.verify("token")
     assert result.success is False
