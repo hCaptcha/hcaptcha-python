@@ -63,12 +63,13 @@ def test_async_client_rejects_sync_session():
 
 
 @pytest.mark.asyncio
-async def test_async_invalid_json_is_reported():
+@pytest.mark.parametrize("body", [b"not-json", b"\xff", b'{"success":true,"score":[]}'])
+async def test_async_invalid_response_is_reported(body):
     # A malformed API response must return an operational error, not raise.
     client = HCaptchaAsyncClient(sitekey=SITEKEY, secret=SECRET)
     with respx.mock:
         respx.post("https://api.hcaptcha.com/siteverify").mock(
-            return_value=Response(200, content=b"not-json")
+            return_value=Response(200, content=body)
         )
         result = await client.verify("token")
     assert result.success is False

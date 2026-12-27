@@ -178,12 +178,29 @@ def test_sync_http_error_is_reported():
     assert result.error is not None
 
 
-def test_sync_invalid_json_is_reported():
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"not-json",
+        b"\xff",
+        b"null",
+        b"[]",
+        b"{}",
+        b'{"success":1}',
+        b'{"success":"false"}',
+        b'{"success":true,"score":null}',
+        b'{"success":true,"score":true}',
+        b'{"success":true,"score":"0.2"}',
+        b'{"success":true,"score":NaN}',
+        b'{"success":true,"score":1e400}',
+    ],
+)
+def test_sync_invalid_response_is_reported(body):
     # A malformed API response must return an operational error, not raise.
-    client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET)
+    client = HCaptchaClient(sitekey=SITEKEY, secret=SECRET, threshold=0.5)
     with respx.mock:
         respx.post("https://api.hcaptcha.com/siteverify").mock(
-            return_value=Response(200, content=b"not-json")
+            return_value=Response(200, content=body)
         )
         result = client.verify("token")
     assert result.success is False

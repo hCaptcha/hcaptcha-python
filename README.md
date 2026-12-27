@@ -161,7 +161,7 @@ else:
 | `sitekey` | `str \| None` | See enterprise docs. |
 | `hostname` | `str \| None` | The optional API hostname field. Do not use it for authentication. |
 | `challenge_ts` | `str \| None` | The optional API challenge timestamp. |
-| `error` | `str \| None` | Set when the HTTP call failed before a usable response. |
+| `error` | `str \| None` | Set when the HTTP call failed or the response was invalid. |
 | `raw` | `dict` | The full API response payload. |
 
 Use `raw` when your application needs other response fields.

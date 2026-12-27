@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Return a failed verification result for invalid response objects, non-boolean `success` fields, and nonnumeric or non-finite scores.
+
 ## [1.0.1] - 2026-12-26
 
 ### Fixed
